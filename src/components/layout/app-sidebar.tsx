@@ -16,16 +16,28 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { menuItems } from "@/app/(app)/menuItems";
+import { CompanySwitcher } from "./company-switcher";
+import { IMenuBranch } from "@/interfaces/common/side-menu-props";
+import { useActiveCompany } from "@/contexts/active-company.context";
 
 export function AppSidebar() {
+  const { availableCompanies } = useActiveCompany();
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="flex items-center px-2">
-          <Image src="/window.svg" alt="Logo" width={25} height={25} />
-          <span className="px-2 py-1 text-base font-bold tracking-tight group-data-[collapsible=icon]:hidden">
+        {/* Application Branding */}
+        <div className="flex items-center px-2 py-2">
+          <Image src="/window.svg" alt="Vertex CRM" width={25} height={25} />
+
+          <span className="px-2 text-base font-bold tracking-tight group-data-[collapsible=icon]:hidden">
             Vertex CRM
           </span>
+        </div>
+
+        {/* Company Switcher */}
+        <div className="px-2 group-data-[collapsible=icon]:hidden">
+          <CompanySwitcher companies={availableCompanies} />
         </div>
       </SidebarHeader>
 

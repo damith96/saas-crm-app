@@ -3,8 +3,8 @@
 import React from "react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import AppSidebar from "./app-sidebar";
-import TopNavbar from "./top-navbar";
-import { CustomSidebarProvider } from "./custom-bar";
+import TopNavbar from "../top-navbar";
+import { CustomSidebarProvider } from "../custom-bar";
 
 type Props = {
   children: React.ReactNode;

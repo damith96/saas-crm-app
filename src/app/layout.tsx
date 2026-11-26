@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ReactNode, Suspense } from "react";
-import AppLayout from "@/components/app-layout";
+import AppLayout from "@/components/layout/app-layout";
 import { AuthProvider } from "@/contexts/auth.context";
 import { Toaster } from "sonner";
 import TopProgressBar from "@/components/top-progress-bar";

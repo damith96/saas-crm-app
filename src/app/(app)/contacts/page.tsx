@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -19,6 +19,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { useActiveCompany } from "@/contexts/active-company.context";
+import contactService from "@/services/contact.service";
+import { IContact } from "@/interfaces/contact";
+import { toast } from "sonner";
 
 interface Contact {
   id: number;
@@ -31,64 +35,52 @@ interface Contact {
   status: "Active" | "Inactive";
 }
 
-const initialContacts: Contact[] = [
-  {
-    id: 1,
-    firstName: "John",
-    lastName: "Smith",
-    email: "john@abcsolutions.com",
-    phoneNumber: "+1 234 567 890",
-    company: "ABC Solutions",
-    jobTitle: "Managing Director",
-    status: "Active",
-  },
-  {
-    id: 2,
-    firstName: "Sarah",
-    lastName: "Johnson",
-    email: "sarah@techvision.com",
-    phoneNumber: "+1 234 567 891",
-    company: "TechVision",
-    jobTitle: "Marketing Manager",
-    status: "Active",
-  },
-  {
-    id: 3,
-    firstName: "Michael",
-    lastName: "Brown",
-    email: "michael@globaltech.com",
-    phoneNumber: "+1 234 567 892",
-    company: "GlobalTech",
-    jobTitle: "CEO",
-    status: "Inactive",
-  },
-  {
-    id: 4,
-    firstName: "Emily",
-    lastName: "Davis",
-    email: "emily@innovate.com",
-    phoneNumber: "+1 234 567 893",
-    company: "Innovate Labs",
-    jobTitle: "Product Manager",
-    status: "Active",
-  },
-  {
-    id: 5,
-    firstName: "David",
-    lastName: "Wilson",
-    email: "david@nextwave.com",
-    phoneNumber: "+1 234 567 894",
-    company: "NextWave",
-    jobTitle: "Sales Director",
-    status: "Active",
-  },
-];
-
 export default function ContactsPage() {
-  const [contacts] = useState<Contact[]>(initialContacts);
+  const { activeCompanyId } = useActiveCompany();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [contacts, setContacts] = useState<IContact[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  //const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    let isCurrentRequest = true;
+
+    const loadContacts = async () => {
+      if (!activeCompanyId) {
+        setContacts([]);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+
+        const result = await contactService.getContacts(activeCompanyId);
+
+        if (isCurrentRequest) {
+          setContacts(result);
+        }
+      } catch (err) {
+        if (isCurrentRequest) {
+          console.error("Failed to load contacts:", err);
+          toast.error("Unable to load contacts. Please try again.");
+          setContacts([]);
+        }
+      } finally {
+        if (isCurrentRequest) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadContacts();
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [activeCompanyId]);
 
   const filteredContacts = useMemo(() => {
     return contacts.filter((contact) => {
@@ -120,8 +112,20 @@ export default function ContactsPage() {
     setStatusFilter("All");
   };
 
+  if (isLoading) {
+    return <div>Loading contacts...</div>;
+  }
+
+  if (!activeCompanyId) {
+    return <div>Please select a company to view contacts.</div>;
+  }
+
+  if (contacts.length === 0) {
+    return <div>No contacts found for this company.</div>;
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-7 p-5 md:p-7 lg:p-8">
+    <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="space-y-1.5">

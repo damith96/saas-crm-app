@@ -1,5 +1,6 @@
 "use client";
 
+import { LoggedUserDataStore } from "@/data/logged-user.datastore";
 import {
   createContext,
   ReactNode,
@@ -37,6 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setIsAuthenticated(false);
     localStorage.removeItem("authToken");
+
+    const store = LoggedUserDataStore.getInstance();
+
+    store.clearUser();
   };
 
   return (

@@ -19,22 +19,37 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import contactService from "@/services/contact.service";
+import { ICreateContactRequest } from "@/interfaces/contact";
+import { useActiveCompany } from "@/contexts/active-company.context";
 
-const createContactSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required"),
-  lastName: z.string().trim().min(1, "Last name is required"),
+export const createContactSchema = z.object({
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required")
+    .max(100, "First name cannot exceed 100 characters"),
+
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required")
+    .max(100, "Last name cannot exceed 100 characters"),
 
   email: z
     .string()
     .trim()
-    .refine(
-      (value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
-      "Please enter a valid email address",
-    ),
+    .max(255, "Email cannot exceed 255 characters")
+    .email("Please enter a valid email address")
+    .or(z.literal("")),
 
-  phoneNumber: z.string().trim(),
-  jobTitle: z.string().trim(),
-  description: z.string().trim(),
+  phoneNumber: z.string().max(30, "Phone number cannot exceed 30 characters"),
+
+  jobTitle: z.string().max(150, "Job title cannot exceed 150 characters"),
+
+  description: z
+    .string()
+    .max(1000, "Description cannot exceed 1000 characters"),
 });
 
 type CreateContactFormValues = z.infer<typeof createContactSchema>;
@@ -50,6 +65,7 @@ const defaultValues: CreateContactFormValues = {
 
 export default function CreateContactPage() {
   const router = useRouter();
+  const { activeCompanyId, activeCompany } = useActiveCompany();
 
   const {
     register,
@@ -61,17 +77,33 @@ export default function CreateContactPage() {
   });
 
   const onSubmit = async (values: CreateContactFormValues) => {
-    // API integration will be added in the next step.
-    console.log("Contact form values:", values);
+    if (!activeCompanyId) {
+      toast.error("Please select a company first.");
+      return;
+    }
 
-    toast.info("Form validation successful", {
-      description:
-        "The contact API has not been connected yet. No contact has been saved.",
-    });
+    try {
+      const request: ICreateContactRequest = {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email: values.email || null,
+        phoneNumber: values.phoneNumber || null,
+        jobTitle: values.jobTitle || null,
+        description: values.description || null,
+      };
+
+      await contactService.createContact(activeCompanyId, request);
+
+      toast.success("Contact created successfully.");
+
+      router.push("/contacts");
+    } catch (error) {
+      toast.error("Failed to create contact. Please try again.");
+    }
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-5 md:p-7 lg:p-8">
+    <div className="space-y-6">
       {/* Breadcrumb / Back navigation */}
       <button
         type="button"
