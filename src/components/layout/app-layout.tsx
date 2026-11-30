@@ -14,9 +14,9 @@ export function AppLayout({ children }: Props) {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <TopNavbar />
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 min-w-0 p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

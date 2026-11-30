@@ -1,4 +1,4 @@
-export interface ICompany {
+export interface ICompanyData {
   id: number;
   name: string;
   description: string | null;
@@ -16,4 +16,13 @@ export interface IUpdateCompanyRequest {
 
 export interface ICompanyFilters {
   search: string | null;
+}
+
+export interface ICompanyDataTable {
+  results: ICompanyData[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  nextCursor?: string; // ISO date string — present when a full page was returned
 }

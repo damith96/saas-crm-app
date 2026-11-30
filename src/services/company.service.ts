@@ -1,8 +1,13 @@
+import { ICommonResponse } from "@/interfaces/common-response";
 import axiosInstance from "./axiosInstance";
-import { ICompany, ICompanyFilters } from "@/interfaces/company";
+import {
+  ICompanyData,
+  ICompanyDataTable,
+  ICompanyFilters,
+} from "@/interfaces/company";
 
 const companyService = {
-  getAllowedCompanies: async (): Promise<ICompany[]> => {
+  getAllowedCompanies: async (): Promise<ICompanyData[]> => {
     const response = await axiosInstance.get("/companies/allowed");
 
     return response.data.data;
@@ -12,10 +17,14 @@ const companyService = {
     filters: ICompanyFilters,
     page = 0,
     pageSize = 10,
-  ): Promise<IPaginatedResponse<ICompany>> => {
-    const response = await axiosInstance.get("companies", {
+  ): Promise<ICommonResponse<ICompanyDataTable>> => {
+    const response = await axiosInstance.get<
+      ICommonResponse<ICompanyDataTable>
+    >("/companies", {
       params: filters,
     });
+
+    return response.data;
   },
 };
 
