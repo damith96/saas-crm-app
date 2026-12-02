@@ -4,6 +4,7 @@ import {
   ActionConfig,
   DataTable,
   DynamicColumnConfig,
+  IPagination,
 } from "@/components/data-table";
 
 interface IFormattedData {
@@ -47,6 +48,9 @@ const columns: DynamicColumnConfig<IFormattedData>[] = [
 export default function LeadsPage() {
   const handleEdit = (row: IFormattedData) => {};
   const handleDelete = (row: IFormattedData) => {};
+  const handlePagination = (pagination: IPagination) => {
+    console.log(pagination);
+  };
 
   const actions: ActionConfig<IFormattedData>[] = [
     {
@@ -100,6 +104,8 @@ export default function LeadsPage() {
           dataColumns={columns}
           data={data}
           actions={actions}
+          totalRecords={84}
+          onPaginationChange={handlePagination}
         ></DataTable>
         {/* Add leads table/kanban here */}
       </div>
