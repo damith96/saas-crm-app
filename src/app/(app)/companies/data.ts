@@ -40,6 +40,11 @@ export const searchFields: ISearchFilterParams[] = [
     type: "text",
   },
   {
+    id: "numberOfEmployees",
+    name: "Number of Employees",
+    type: "numberrange",
+  },
+  {
     id: "businessPhone",
     name: "Business Phone",
     placeholder: "+94762646098",

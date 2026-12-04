@@ -1,5 +1,7 @@
-import { ISearchFilterSchema } from "@/interfaces/search-filter-schema";
-import { useState } from "react";
+import {
+  ISearchFilterParams,
+  ISearchFilterSchema,
+} from "@/interfaces/search-filter-schema";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Collapsible,
@@ -9,11 +11,20 @@ import {
 import { Button } from "./ui/button";
 import { ChevronDownIcon } from "lucide-react";
 import { Field, FieldGroup, FieldLabel } from "./ui/field";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, UseFormReturn } from "react-hook-form";
 import { Input } from "./ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import NumberRange from "./ui/number-range";
 
 interface ISearchFilterProps extends ISearchFilterSchema {
-  onSearch: (searchParams: Record<string, string>) => void;
+  onSearch: (searchFilters: Record<string, string>) => void;
 }
 
 export default function SearchFilter({
@@ -26,8 +37,11 @@ export default function SearchFilter({
   });
 
   const handleSubmit = (data: Record<string, string>) => {
-    console.log("Search submitted with data:", data);
-    onSearch(data);
+    const updatedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) => Boolean(value)),
+    );
+
+    onSearch(updatedData);
   };
 
   return (
@@ -54,23 +68,7 @@ export default function SearchFilter({
               }}
             >
               <FieldGroup className="grid md:grid-cols-4">
-                {fields.map((field) => (
-                  <Controller
-                    key={field.id}
-                    control={form.control}
-                    name={field.id}
-                    render={({ field: controllerField }) => (
-                      <Field>
-                        <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
-                        <Input
-                          {...controllerField}
-                          placeholder={field.placeholder}
-                          value={controllerField.value ?? ""}
-                        />
-                      </Field>
-                    )}
-                  />
-                ))}
+                {getFields(fields, form)}
               </FieldGroup>
               <div className="flex justify-end gap-2">
                 <Button
@@ -93,4 +91,121 @@ export default function SearchFilter({
       </CardContent>
     </Card>
   );
+}
+
+function getFields(fields: ISearchFilterParams[], form: UseFormReturn) {
+  return fields.map((field) => {
+    switch (field.type) {
+      case "text":
+      case "email":
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={field.id}
+            render={({ field: controllerField }) => (
+              <Field>
+                <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
+                <Input
+                  {...controllerField}
+                  placeholder={field.placeholder}
+                  value={controllerField.value ?? ""}
+                />
+              </Field>
+            )}
+          />
+        );
+      case "select":
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={field.id}
+            render={({ field: controllerField }) => (
+              <Field>
+                <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
+
+                <Select
+                  value={controllerField.value ?? ""}
+                  onValueChange={controllerField.onChange}
+                  onOpenChange={(open) => {
+                    if (!open) controllerField.onBlur();
+                  }}
+                >
+                  <SelectTrigger className="w-full" id={field.id}>
+                    <SelectValue placeholder={`Select ${field.name}`} />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectGroup>
+                      {field.values?.map((item) => (
+                        <SelectItem key={item.key} value={item.value}>
+                          {item.value}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+          />
+        );
+
+      case "daterange":
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={field.id}
+            render={({ field: controllerField }) => (
+              <Field>
+                <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
+                <Input
+                  {...controllerField}
+                  placeholder={field.placeholder}
+                  value={controllerField.value ?? ""}
+                />
+              </Field>
+            )}
+          />
+        );
+
+      case "numberrange":
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={field.id}
+            render={({ field: controllerField }) => (
+              <Field>
+                <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
+                <NumberRange onValueChange={controllerField.onChange} />
+              </Field>
+            )}
+          />
+        );
+
+      case "dateseparate":
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={field.id}
+            render={({ field: controllerField }) => (
+              <Field>
+                <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
+                <Input
+                  {...controllerField}
+                  placeholder={field.placeholder}
+                  value={controllerField.value ?? ""}
+                />
+              </Field>
+            )}
+          />
+        );
+
+      default:
+        return null;
+    }
+  });
 }
