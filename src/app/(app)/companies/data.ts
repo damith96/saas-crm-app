@@ -45,6 +45,11 @@ export const searchFields: ISearchFilterParams[] = [
     type: "numberrange",
   },
   {
+    id: "createdAt",
+    name: "Created At",
+    type: "daterange",
+  },
+  {
     id: "businessPhone",
     name: "Business Phone",
     placeholder: "+94762646098",

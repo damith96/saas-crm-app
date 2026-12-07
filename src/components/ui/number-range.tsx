@@ -1,58 +1,77 @@
 import { cn } from "@/lib/utils";
 import { ComponentProps, useEffect, useState } from "react";
 import { Input } from "./input";
-import { Separator } from "./separator";
 
 interface NumberRangeProps extends ComponentProps<"div"> {
-  // minValue: number;
-  // maxValue: number;
+  value: string;
   onValueChange: (value: string) => void;
+}
+
+const SEPARATOR = ":";
+
+function parseRange(value: string): [string, string] {
+  const [min = "", max = ""] = value ? value.split(SEPARATOR) : [];
+  return [min, max];
 }
 
 export default function NumberRange({
   className,
-  // minValue,
-  // maxValue,
+  value,
   onValueChange,
   ...props
 }: NumberRangeProps) {
-  const [min, setMin] = useState("");
-  const [max, setMax] = useState("");
-  const handleChange = (value: string) => {
-    onValueChange(value);
-  };
+  const [min, setMin] = useState(() => parseRange(value)[0]);
+  const [max, setMax] = useState(() => parseRange(value)[1]);
 
   useEffect(() => {
-    if (min < max) {
-      handleChange(`${min}-${max}`);
-    }
-  }, [min, max]);
+    const [nextMin, nextMax] = parseRange(value);
+    setMin(nextMin);
+    setMax(nextMax);
+  }, [value]);
+
+  const isInvalid = min !== "" && max !== "" && Number(min) > Number(max);
+
+  const update = (nextMin: string, nextMax: string) => {
+    setMin(nextMin);
+    setMax(nextMax);
+
+    const bothEmpty = nextMin === "" && nextMax === "";
+    const valid =
+      nextMin !== "" && nextMax !== "" && Number(nextMin) <= Number(nextMax);
+
+    if (bothEmpty) onValueChange("");
+    else if (valid) onValueChange(`${nextMin}${SEPARATOR}${nextMax}`);
+  };
 
   return (
     <div
-      className={cn("flex flex-col items-center gap-2 w-full", className)}
+      className={cn("flex w-full flex-col items-center gap-2", className)}
       {...props}
     >
-      <div className="flex items-center gap-2 justify-between w-full">
+      <div className="flex w-full items-center justify-start gap-2">
         <Input
           type="number"
-          min={min}
-          onChange={(e) => setMin(e.target.value)}
-          className="w-full"
+          aria-label="Minimum"
+          aria-invalid={isInvalid}
+          value={min}
+          onChange={(e) => update(e.target.value, max)}
           placeholder="Min"
+          className="max-w-20"
         />
         <div className="h-px w-2 shrink-0 bg-gray-600" />
         <Input
           type="number"
-          max={max}
-          onChange={(e) => setMax(e.target.value)}
-          className="w-full"
+          aria-label="Maximum"
+          aria-invalid={isInvalid}
+          value={max}
+          onChange={(e) => update(min, e.target.value)}
           placeholder="Max"
+          className="max-w-20"
         />
       </div>
 
-      {min > max && (
-        <span className="text-red-500 text-sm">
+      {isInvalid && (
+        <span className="text-sm text-red-500">
           Min value cannot be greater than max value
         </span>
       )}

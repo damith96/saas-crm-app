@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import NumberRange from "./ui/number-range";
+import DateRange from "./ui/date-range";
 
 interface ISearchFilterProps extends ISearchFilterSchema {
   onSearch: (searchFilters: Record<string, string>) => void;
@@ -32,7 +33,7 @@ export default function SearchFilter({
   initialValues = {},
   onSearch,
 }: ISearchFilterProps) {
-  const form = useForm({
+  const form = useForm<typeof initialValues>({
     defaultValues: initialValues,
   });
 
@@ -67,7 +68,7 @@ export default function SearchFilter({
                 handleSubmit(form.getValues());
               }}
             >
-              <FieldGroup className="grid md:grid-cols-4">
+              <FieldGroup className="grid md:grid-cols-3 lg:grid-cols-4">
                 {getFields(fields, form)}
               </FieldGroup>
               <div className="flex justify-end gap-2">
@@ -160,10 +161,9 @@ function getFields(fields: ISearchFilterParams[], form: UseFormReturn) {
             render={({ field: controllerField }) => (
               <Field>
                 <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
-                <Input
-                  {...controllerField}
-                  placeholder={field.placeholder}
-                  value={controllerField.value ?? ""}
+                <DateRange
+                  value={controllerField.value}
+                  onValueChange={controllerField.onChange}
                 />
               </Field>
             )}
@@ -179,7 +179,10 @@ function getFields(fields: ISearchFilterParams[], form: UseFormReturn) {
             render={({ field: controllerField }) => (
               <Field>
                 <FieldLabel htmlFor={field.id}>{field.name}</FieldLabel>
-                <NumberRange onValueChange={controllerField.onChange} />
+                <NumberRange
+                  value={controllerField.value}
+                  onValueChange={controllerField.onChange}
+                />
               </Field>
             )}
           />
