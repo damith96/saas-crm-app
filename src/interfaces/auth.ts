@@ -10,6 +10,8 @@ export interface IRegisterRequest {
   lastName: string;
   email: string;
   password: string;
+  organizationName: string;
+  planCode: string;
 }
 
 export interface IForgotPasswordRequest {

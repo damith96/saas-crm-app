@@ -27,16 +27,16 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         {/* Application Branding */}
-        <div className="flex items-center px-2 py-2">
+        {/* <div className="flex items-center px-2 py-2">
           <Image src="/window.svg" alt="Vertex CRM" width={25} height={25} />
 
           <span className="px-2 text-base font-bold tracking-tight group-data-[collapsible=icon]:hidden">
             Vertex CRM
           </span>
-        </div>
+        </div> */}
 
         {/* Company Switcher */}
-        <div className="px-2 group-data-[collapsible=icon]:hidden">
+        <div className="group-data-[collapsible=icon]:hidden">
           <CompanySwitcher companies={availableCompanies} />
         </div>
       </SidebarHeader>

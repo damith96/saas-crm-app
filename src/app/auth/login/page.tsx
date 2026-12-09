@@ -66,7 +66,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-white px-6 py-12 lg:px-16">
+    <div className="flex min-h-screen items-center justify-center bg-[#f8f9fc] px-6 py-12 lg:px-16">
       <div className="w-full max-w-md">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-950">
@@ -171,7 +171,7 @@ export default function LoginPage() {
         <p className="mt-8 text-center text-sm text-muted-foreground">
           Don't have an account?{" "}
           <Link
-            href="/auth/register"
+            href="/auth/plans"
             className="font-medium text-indigo-600 hover:text-indigo-500"
           >
             Create account
