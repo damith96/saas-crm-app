@@ -11,6 +11,7 @@ export interface IRegisterRequest {
   email: string;
   password: string;
   organizationName: string;
+  businessPhoneNumber: string;
   planCode: string;
 }
 

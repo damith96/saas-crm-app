@@ -53,7 +53,7 @@ interface DataTableProps<T> extends ComponentProps<"div"> {
 export interface DynamicColumnConfig<T> {
   accessorKey: keyof T;
   header: string;
-  cellType?: "text" | "button";
+  cellType?: "text" | "button" | "status";
   filterType?: string;
   align?: "center" | "left" | "right";
 }
@@ -252,16 +252,4 @@ export function DataTable<T>({
       </Table>
     </div>
   );
-}
-
-{
-  /* <DataTable
-          data={formatted}
-          totalRecords={tableData.totalRecords}
-          dataColumns={columns}
-          statusColors={statusColors}
-          onPaginationChange={handlePaginationChange}
-          ref={tableRef}
-          isLoading={loading}
-        /> */
 }

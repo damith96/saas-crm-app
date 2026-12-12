@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import companyService from "@/services/company.service";
 import { ICompanyData, ICompanyDataTable } from "@/interfaces/company";
@@ -19,6 +19,14 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { columns, searchFields } from "./data";
 import SearchFilter from "@/components/search-filter";
+
+function formatDataTable(data: ICompanyData[]) {
+  return data.map((company) => ({
+    id: company.id,
+    name: company.name,
+    description: company.description ?? "-",
+  }));
+}
 
 export default function CompaniesPage() {
   const [data, setData] = useState<ICompanyDataTable>();
@@ -54,14 +62,11 @@ export default function CompaniesPage() {
     fetchCompanies();
   }, [fetchCompanies]);
 
-  // Assumption: your DataTable callback provides page and pageSize.
-  const handlePagination = (next: IPagination) => {
-    setPage(next.page);
-    setPageSize(next.pageSize);
-  };
+  const formattedCompanies = useMemo(
+    () => formatDataTable(data?.results ?? []),
+    [data?.results],
+  );
 
-  // We'll connect Edit and Archive actions after confirming
-  // your DataTable action configuration.
   const actions: ActionConfig<ICompanyData>[] = [
     {
       label: "Edit",
@@ -72,11 +77,15 @@ export default function CompaniesPage() {
     {
       label: "Archive",
       onClick: (company: ICompanyData) => {
-        // We'll connect the archive confirmation next.
         console.log("Archive company:", company.id);
       },
     },
   ];
+
+  const handlePagination = (next: IPagination) => {
+    setPage(next.page);
+    setPageSize(next.pageSize);
+  };
 
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -85,7 +94,6 @@ export default function CompaniesPage() {
 
   const handleSearchFilters = (filters: Record<string, any>) => {
     console.log("Search filters applied:", filters);
-    // Implement your filter logic here, possibly updating the fetchCompanies call.
   };
   return (
     <div className="space-y-6">
@@ -142,7 +150,7 @@ export default function CompaniesPage() {
             <DataTable
               // key={debouncedSearch}
               dataColumns={columns}
-              data={data?.results ?? []}
+              data={formattedCompanies}
               actions={actions}
               totalRecords={totalRecords}
               onPaginationChange={handlePagination}

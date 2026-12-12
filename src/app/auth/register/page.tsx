@@ -18,6 +18,7 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
+  Phone,
   Sparkles,
   User,
 } from "lucide-react";
@@ -38,6 +39,10 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/auth.context";
 import authService from "@/services/auth.service";
 
+enum PlanCode {
+  FreeTrial = "FreeTrial",
+  Paid = "Paid",
+}
 // --------------------------------------------------
 // Validation schema
 // --------------------------------------------------
@@ -58,6 +63,11 @@ const registerSchema = z
       .string()
       .min(1, "Email is required")
       .email("Enter a valid email address"),
+
+    businessPhoneNumber: z
+      .string()
+      .min(10, "Enter a valid phone number")
+      .max(15, "Phone number cannot exceed 15 characters"),
 
     password: z
       .string()
@@ -110,6 +120,7 @@ function RegisterForm() {
       firstName: "",
       lastName: "",
       email: "",
+      businessPhoneNumber: "",
       password: "",
       confirmPassword: "",
       terms: undefined,
@@ -133,8 +144,9 @@ function RegisterForm() {
         firstName: values.firstName,
         lastName: values.lastName,
         email: values.email,
+        businessPhoneNumber: values.businessPhoneNumber,
         password: values.password,
-        planCode: "FREE_TRIAL",
+        planCode: PlanCode.FreeTrial,
       });
 
       login(data.data.accessToken);
@@ -342,6 +354,33 @@ function RegisterForm() {
                     )}
                   />
                 </div>
+
+                {/* Business phone number */}
+                <Controller
+                  name="businessPhoneNumber"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field>
+                      <FieldLabel>Business phone number</FieldLabel>
+
+                      <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+                        <Input
+                          {...field}
+                          type="tel"
+                          placeholder="123-456-7890"
+                          className="h-11 pl-10"
+                          autoComplete="tel"
+                        />
+                      </div>
+
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
 
                 {/* Password information */}
                 <div className="space-y-3 pt-2">

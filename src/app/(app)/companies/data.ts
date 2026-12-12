@@ -91,9 +91,11 @@ export const columns: DynamicColumnConfig<ICompanyData>[] = [
   {
     accessorKey: "name",
     header: "Company Name",
+    align: "center",
   },
   {
     accessorKey: "description",
     header: "Description",
+    align: "center",
   },
 ];
